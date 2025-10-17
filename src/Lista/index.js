@@ -1,170 +1,70 @@
-import React, {Component} from "react";
-import {
-  Text,
-  View,
-  Image,
-  TouchableOpacity,
-  StyleSheet
-} from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, FlatList, Image, Button, StyleSheet, ScrollView } from 'react-native';
 
+export default function App() {
+  const [produtos] = useState([
+    { id: '1', nome: 'Smartphone', descricao: 'Um ótimo smartphone', preco: 'R$ 1.500,00', imagem: require('./src/img/smartphone.jpg') },
+    { id: '2', nome: 'Notebook', descricao: 'Notebook potente', preco: 'R$ 3.200,00', imagem: require('./src/img/notebook.jpg') },
+    { id: '3', nome: 'Fone de Ouvido', descricao: 'Fone com som de qualidade', preco: 'R$ 200,00', imagem: require('./src/img/fone.jpg') },
+    { id: '4', nome: 'Tablet', descricao: 'Tablet para estudos e lazer', preco: 'R$ 1.800,00', imagem: require('./src/img/tablet.jpg') },
+  ]); 
 
- class Lista extends Component{
-    constructor(props){
-        super(props);
-            this.state={
-                feed:this.props.data
-            };
-            this.carregaIcone = this.carregaIcone.bind(this);
-            this.mostraLikes = this.mostraLikes.bind(this);
-            this.like = this.like.bind(this);
-    }
-    carregaIcone(likeada){
-        return likeada ? require('../img/likeada.png'):
-                require('../img/like.png')
-    }
+  const renderItem = ({ item }) => (
+    <View style={styles.card}>
+      <Image source={item.imagem} style={styles.imagem} />
+      <Text style={styles.nome}>{item.nome}</Text>
+      <Text style={styles.descricao}>{item.descricao}</Text>
+      <Text style={styles.preco}>{item.preco}</Text>
+      <Button title="Comprar" color="green" onPress={() => alert(`Você comprou: ${item.nome}`)} />
+    </View>
+  );
 
-    like(){
-        let feed = this.state.feed;
-
-        if(feed.likeada === true){
-            this.setState({
-                feed:{
-                    ...feed,
-                  likeada: false,
-                  likers: feed.likers - 1  
-                }
-            })
-        }else{
-            this.setState({
-                feed:{
-                    ...feed,
-                  likeada: true,
-                  likers: feed.likers + 1  
-                }
-            })
-        }
-    }
-
-    mostraLikes(likers){
-        let feed = this.state.feed;
-
-        if(feed.likers <=0){
-            return;
-        }
-
-        return(
-            <Text style={styles.likes}>
-                {feed.likers} {feed.likers > 1 ? 'curtidas' : 'curtida'}
-            </Text>
-        );
-    }
-
-    render(){
-        return(
-            <View style={styles.areaFeed}>
-                <View style={styles.viewPerfil}>
-                    <Image
-                    source={{uri: this.state.feed.imgperfil}}
-                    style={styles.fotoPefil}
-                    />
-
-                    <Text style={styles.nomeUsuario}>{this.state.feed.nome}</Text>
-                </View>
-
-                <Image
-                resizeMode="cover"
-                style={styles.fotoPublicacao}
-                source={{uri: this.state.feed.imgPublicacao}}
-                />
-
-                <View style={styles.areaBtn}>
-                    <TouchableOpacity onPress={this.like}>
-                        <Image
-                        source={this.carregaIcone(this.state.feed.likeada)}
-                        style={styles.iconelike}
-                        />
-                    </TouchableOpacity>
-                     <TouchableOpacity style={styles.btnSend}>
-                        <Image
-                        source={require('../img/send.png')}
-                        style={styles.iconelike}
-                        />
-                    </TouchableOpacity>
-                </View>
-
-                {this.mostraLikes(this.state.feed.likers)}
-
-                <View style={styles.viewRodape}>
-                    <Text style={styles.nomeRodape}>
-                        {this.state.feed.nome}
-                    </Text>
-                    <Text style={styles.descRodape}>
-                        {this.state.feed.descricao}
-                    </Text>
-                </View>
-            </View>
-        );
-    }
+  return (
+    <ScrollView contentContainerStyle={styles.container}>
+      <Text style={styles.titulo}>Loja de Eletrônicos</Text>
+      <FlatList
+        data={produtos}
+        renderItem={renderItem}
+        keyExtractor={(item) => item.id}
+      />
+    </ScrollView>
+  );
 }
 
 const styles = StyleSheet.create({
-    areaFeed:{
-
-    },
-    nomeUsuario:{
-        fontSize:22,
-        textAlign:'left',
-        color:"#000000",
-    },
-    fotoPefil:{
-        width:50,
-        height:50,
-        borderRadius:25
-    },
-    fotoPublicacao:{
-        flex:1,
-        height:400,
-        alignItems:'center'
-    },
-    viewPerfil:{
-        flexDirection:'row',
-        flex:1,
-        alignItems:'center',
-        padding:8,
-    },
-    areaBtn:{
-        flexDirection: 'row',
-        padding:5,
-    },
-    iconelike:{
-        width:33,
-        height:33,
-    },
-    btnSend:{
-        paddingLeft:5,
-    },
-    viewRodape:{
-        flexDirection:'row',
-        alignItems:'center',
-    },
-    descRodape:{
-        paddingLeft:5,
-        fontSize:15,
-        color:'#000'
-    },
-    nomeRodape:{
-        fontSize:18,
-        fontWeight:'bold',
-        color:'#000',
-        paddingLeft:5
-    },
-    likes:{
-        fontWeight:'bold',
-        marginLeft: 5,
-
-    }
-
+  container: {
+    padding: 10,
+    alignItems: 'center',
+  },
+  titulo: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    marginVertical: 15,
+  },
+  card: {
+    backgroundColor: '#f5f5f5',
+    padding: 10,
+    marginBottom: 15,
+    alignItems: 'center',
+    borderRadius: 8,
+    width: 350,
+  },
+  imagem: {
+    width: 300,
+    height: 250,
+    marginBottom: 10,
+  },
+  nome: {
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  descricao: {
+    fontSize: 14,
+    fontStyle: 'italic',
+    marginBottom: 5,
+  },
+  preco: {
+    fontSize: 14,
+    marginVertical: 5,
+  },
 });
-
-
-export default Lista;
